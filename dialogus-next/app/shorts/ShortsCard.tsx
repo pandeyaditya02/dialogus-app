@@ -1,54 +1,53 @@
 // app/shorts/ShortsCard.tsx
-import Image from 'next/image';
-import Link from "next/link"; // Ensure Link is imported
-import { Video } from '@/lib/youtubeService'; // Import Video type
+import Image from "next/image";
+import Link from "next/link";
+import { Play } from "lucide-react";
+import { Video } from "@/lib/youtubeService";
 
 interface ShortsCardProps {
-  short: Video; // Renamed 'video' to 'short' and used Video type
+  short: Video;
   isPlaying: boolean;
   onPlay: () => void;
+  priority?: boolean;
 }
 
-export default function ShortsCard({ short, isPlaying, onPlay }: ShortsCardProps) {
+export default function ShortsCard({
+  short,
+  isPlaying,
+  onPlay,
+  priority = false,
+}: ShortsCardProps) {
   return (
-    <div className="shorts-card-container group relative rounded-2xl overflow-hidden bg-white border border-gray-200 transition-all duration-300 hover:border-gray-300 hover:shadow-lg">
-      {/* Vertical aspect ratio for shorts - 9:16 aspect ratio */}
-      <div className="relative w-full aspect-[9/16] mb-4 rounded-xl overflow-hidden bg-gray-100">
-        <div
-          className="w-full h-full flex items-center justify-center bg-gray-100 cursor-pointer"
+    <article className="shorts-card-container card-base group relative rounded-2xl overflow-hidden flex flex-col">
+      {/* Vertical aspect ratio for shorts - 9:16 */}
+      <div className="relative w-full aspect-[9/16] overflow-hidden bg-zinc-100">
+        <button
+          type="button"
           onClick={onPlay}
+          aria-label={`Play short: ${short.title}`}
+          className="relative w-full h-full flex items-center justify-center bg-zinc-100 cursor-pointer text-left"
         >
           <Image
             src={short.thumbnail}
             alt={short.title}
             width={360}
             height={640}
-            className="w-full h-full object-cover"
-            loading="lazy"
-            unoptimized // YouTube images are already optimized
+            priority={priority}
+            loading={priority ? undefined : "lazy"}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            unoptimized
           />
-          <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-            <div className="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center transform hover:scale-110 transition-transform shadow-lg">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-6 w-6 text-white ml-1"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
-                  clipRule="evenodd"
-                />
-              </svg>
+          <div className="absolute inset-0 bg-black/15 group-hover:bg-black/30 flex items-center justify-center transition-colors">
+            <div className="w-12 h-12 rounded-full bg-red-600 text-white flex items-center justify-center transform group-hover:scale-110 transition-transform shadow-lg">
+              <Play size={20} fill="currentColor" className="ml-0.5" aria-hidden="true" />
             </div>
           </div>
 
           {/* Shorts indicator badge */}
-          <div className="absolute top-2 left-2 bg-white/90 px-2 py-1 rounded-md backdrop-blur-sm shadow-sm">
-            <span className="text-gray-900 text-xs font-bold tracking-wide">SHORTS</span>
-          </div>
-        </div>
+          <span className="absolute top-2.5 left-2.5 bg-white/95 px-2.5 py-1 rounded-md backdrop-blur-sm shadow-sm text-zinc-900 text-[11px] font-bold tracking-wider">
+            SHORTS
+          </span>
+        </button>
 
         {/* Only load the iframe when user clicks the play button */}
         {isPlaying && (
@@ -56,29 +55,28 @@ export default function ShortsCard({ short, isPlaying, onPlay }: ShortsCardProps
             src={`https://www.youtube.com/embed/${short.id}?rel=0&modestbranding=1&autoplay=1`}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
-            className="w-full h-full absolute top-0 left-0"
+            className="w-full h-full absolute top-0 left-0 z-10"
             title={short.title}
-            frameBorder="0"
           />
         )}
       </div>
 
-      <div className="px-4 pb-4">
-        <h3 className="text-gray-900 font-semibold text-sm mb-2 line-clamp-2 hover:underline cursor-pointer transition-colors">
+      <div className="p-4 flex flex-col flex-grow">
+        <h2 className="text-zinc-900 font-semibold text-sm sm:text-base mb-1.5 line-clamp-2 group-hover:text-fuchsia-700 transition-colors">
           <Link
             href={`https://www.youtube.com/watch?v=${short.id}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="block"
+            className="block hover:underline underline-offset-4"
           >
             {short.title}
           </Link>
-        </h3>
-        <p className="text-gray-600 text-xs line-clamp-2">
-          {short.description.substring(0, 80)}{short.description.length > 80 ? "..." : ""}
+        </h2>
+        <p className="text-zinc-600 text-xs sm:text-sm line-clamp-2 leading-relaxed">
+          {short.description.substring(0, 80)}
+          {short.description.length > 80 ? "..." : ""}
         </p>
       </div>
-    </div>
+    </article>
   );
 }
-

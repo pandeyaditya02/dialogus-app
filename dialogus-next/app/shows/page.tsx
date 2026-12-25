@@ -1,57 +1,55 @@
-"use client";
-
-import React, { useEffect } from "react";
+import React from "react";
 import Image from "next/image";
+import { ExternalLink, Play } from "lucide-react";
 
-// Shows data with playlist information
 const showsData = [
   {
     title: "WORLD VIEW",
     thumbnail: "/shows thumbnail/WORLD VIEW.png",
-    playlistUrl: "https://www.youtube.com/playlist?list=PLiWELLjBSGHI3c517bIrA7kVx0leH6v-y",
-    delay: "0ms",
+    playlistUrl:
+      "https://www.youtube.com/playlist?list=PLiWELLjBSGHI3c517bIrA7kVx0leH6v-y",
   },
   {
     title: "TALK IT OUT",
     thumbnail: "/shows thumbnail/TALK IT OUT.png",
-    playlistUrl: "https://www.youtube.com/playlist?list=PLiWELLjBSGHKxeFFSKSKQBhunIhR_aIMS",
-    delay: "100ms",
+    playlistUrl:
+      "https://www.youtube.com/playlist?list=PLiWELLjBSGHKxeFFSKSKQBhunIhR_aIMS",
   },
   {
     title: "SAMAJIK VIMARSH",
     thumbnail: "/shows thumbnail/SAMAJIK VIMARSH.png",
-    playlistUrl: "https://www.youtube.com/playlist?list=PLiWELLjBSGHIBgML8hbZlpzMfbN4awCBt",
-    delay: "200ms",
+    playlistUrl:
+      "https://www.youtube.com/playlist?list=PLiWELLjBSGHIBgML8hbZlpzMfbN4awCBt",
   },
   {
-    title: "RELIGION & SPRITUALITY",
+    title: "RELIGION & SPIRITUALITY",
     thumbnail: "/shows thumbnail/PRAWAH.png",
-    playlistUrl: "https://www.youtube.com/playlist?list=PLiWELLjBSGHI32tt2UdDEBsJ-6r_ccmMD",
-    delay: "300ms",
+    playlistUrl:
+      "https://www.youtube.com/playlist?list=PLiWELLjBSGHI32tt2UdDEBsJ-6r_ccmMD",
   },
   {
     title: "GEARHEAD",
     thumbnail: "/shows thumbnail/GEARHEAD.png",
-    playlistUrl: "https://www.youtube.com/playlist?list=PLiWELLjBSGHI43SXuLkOzNNA01Hh5RhiB",
-    delay: "400ms",
+    playlistUrl:
+      "https://www.youtube.com/playlist?list=PLiWELLjBSGHI43SXuLkOzNNA01Hh5RhiB",
   },
   {
     title: "CLEAR CUT",
     thumbnail: "/shows thumbnail/CLEAR CUT.png",
-    playlistUrl: "https://www.youtube.com/playlist?list=PLiWELLjBSGHKVHzN80d4HjHYSz-mjpOhx",
-    delay: "500ms",
+    playlistUrl:
+      "https://www.youtube.com/playlist?list=PLiWELLjBSGHKVHzN80d4HjHYSz-mjpOhx",
   },
   {
     title: "BITS & PIECES",
     thumbnail: "/shows thumbnail/BITS & PIECES.png",
-    playlistUrl: "https://www.youtube.com/playlist?list=PLiWELLjBSGHIJh5QCyMBS4YLNCVxC1Wxc",
-    delay: "600ms",
+    playlistUrl:
+      "https://www.youtube.com/playlist?list=PLiWELLjBSGHIJh5QCyMBS4YLNCVxC1Wxc",
   },
   {
     title: "BAAT TAKE KI",
     thumbnail: "/shows thumbnail/BAAT TAKE KI.png",
-    playlistUrl: "https://www.youtube.com/playlist?list=PLiWELLjBSGHKXxhdLYg3uB-bl_T6U7jz1",
-    delay: "700ms",
+    playlistUrl:
+      "https://www.youtube.com/playlist?list=PLiWELLjBSGHKXxhdLYg3uB-bl_T6U7jz1",
   },
 ];
 
@@ -59,96 +57,71 @@ const ShowCard = ({
   title,
   thumbnail,
   playlistUrl,
-  delay,
 }: {
   title: string;
   thumbnail: string;
   playlistUrl: string;
-  delay: string;
 }) => (
-  <div
-    className="fade-in group cursor-pointer"
-    style={{ transitionDelay: delay }}
-    onClick={() => window.open(playlistUrl, "_blank", "noopener,noreferrer")}
+  <a
+    href={playlistUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="card-base group block rounded-2xl overflow-hidden cursor-pointer"
   >
-    <div className="relative overflow-hidden rounded-2xl bg-white border border-gray-200 transition-all duration-300 hover:border-fuchsia-500 hover:shadow-2xl hover:shadow-fuchsia-500/20 hover:-translate-y-2">
-      {/* Thumbnail Image */}
-      <div className="relative aspect-video overflow-hidden">
-        <Image
-          src={thumbnail}
-          alt={`${title} show thumbnail`}
-          width={800}
-          height={450}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-          priority={title === "WORLD VIEW" || title === "TALK IT OUT"}
-        />
+    {/* Thumbnail Image */}
+    <div className="relative aspect-video overflow-hidden bg-zinc-100">
+      <Image
+        src={thumbnail}
+        alt={`${title} show thumbnail`}
+        width={800}
+        height={450}
+        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        priority={title === "WORLD VIEW" || title === "TALK IT OUT"}
+      />
 
-        {/* Overlay with play icon */}
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300 flex items-center justify-center">
-          <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-fuchsia-600 flex items-center justify-center transform scale-0 group-hover:scale-100 transition-transform duration-300 shadow-lg">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-10 w-10 md:h-12 md:w-12 text-white ml-1"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-            >
-              <path
-                fillRule="evenodd"
-                d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
-                clipRule="evenodd"
-              />
-            </svg>
-          </div>
+      <div className="absolute inset-0 bg-black/10 group-hover:bg-black/25 transition-colors duration-300 flex items-center justify-center">
+        <div className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-fuchsia-600/95 text-white flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-110">
+          <Play size={24} fill="currentColor" className="ml-0.5" aria-hidden="true" />
         </div>
       </div>
-
-      {/* Title Section */}
-      <div className="p-8">
-        <h3 className="font-bold text-2xl md:text-3xl text-gray-900 mb-3 group-hover:text-fuchsia-600 transition-colors">
-          {title}
-        </h3>
-        <p className="text-gray-600 text-base group-hover:text-gray-800 transition-colors">
-          Watch on YouTube
-        </p>
-      </div>
     </div>
-  </div>
+
+    {/* Title Section */}
+    <div className="p-6 sm:p-7 flex items-center justify-between gap-4">
+      <div>
+        <h2 className="font-bold text-xl md:text-2xl text-zinc-900 group-hover:text-fuchsia-700 transition-colors">
+          {title}
+        </h2>
+        <p className="text-zinc-600 text-sm mt-1">Watch playlist on YouTube</p>
+      </div>
+      <ExternalLink
+        size={18}
+        className="text-zinc-400 group-hover:text-fuchsia-700 shrink-0 transition-colors"
+        aria-hidden="true"
+      />
+    </div>
+  </a>
 );
 
 export default function ShowsPage() {
-  // Intersection Observer for fade-in effect
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    const targets = document.querySelectorAll(".fade-in");
-    targets.forEach((target) => observer.observe(target));
-
-    return () => targets.forEach((target) => observer.unobserve(target));
-  }, []);
-
   return (
     <main className="pt-24">
-      <section id="shows" className="py-20 md:py-28">
+      <section id="shows" className="py-16 md:py-24">
         <div className="container mx-auto px-6">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="section-title text-3xl md:text-5xl mb-6 font-bold fade-in">
+          <div className="text-center max-w-3xl mx-auto mb-14">
+            <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-700 mb-2">
+              Series &amp; Playlists
+            </span>
+            <h1 className="section-title text-3xl sm:text-4xl md:text-5xl mb-4 font-bold">
               Our Shows
-            </h2>
-            <p className="text-gray-600 text-lg md:text-xl fade-in" style={{ transitionDelay: "100ms" }}>
-              Explore our diverse collection of shows. Click on any show to watch the complete playlist on YouTube.
+            </h1>
+            <p className="text-zinc-600 text-base sm:text-lg md:text-xl leading-relaxed">
+              Explore our diverse collection of shows. Select any show to watch
+              the complete playlist on YouTube.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-10 md:gap-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8 md:gap-10">
             {showsData.map((show) => (
               <ShowCard key={show.title} {...show} />
             ))}

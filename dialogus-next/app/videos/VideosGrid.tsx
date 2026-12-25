@@ -19,7 +19,7 @@ interface VideosGridProps {
   currentPage: number;
   nextPageToken: string | null;
   prevPageToken: string | null;
-  totalPages: number; // Accept the new totalPages prop
+  totalPages: number;
   isLoading?: boolean;
 }
 
@@ -28,42 +28,39 @@ export default function VideosGrid({
   currentPage,
   nextPageToken,
   prevPageToken,
-  totalPages, // Destructure the totalPages prop
+  totalPages,
   isLoading = false,
 }: VideosGridProps) {
-  const [localLoading, setLocalLoading] = useState(true);
   const [playing, setPlaying] = useState<string | null>(null);
 
-  // Handle the initial loading state for better UX
+  // Close video player on outside click or Escape key
   useEffect(() => {
-    if (isLoading !== undefined) {
-      setLocalLoading(isLoading);
-    } else {
-      const timer = setTimeout(() => {
-        setLocalLoading(false);
-      }, 300); // Minimum 300ms loading time
+    if (!playing) return;
 
-      return () => clearTimeout(timer);
-    }
-  }, [isLoading]);
-
-  // Close video player when clicking outside of it
-  useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
-      if (!target.closest('.group') && playing) {
+      if (!target.closest(".video-card-item")) {
         setPlaying(null);
       }
     };
 
-    document.addEventListener('click', handleClickOutside);
-    return () => document.removeEventListener('click', handleClickOutside);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setPlaying(null);
+      }
+    };
+
+    document.addEventListener("click", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("click", handleClickOutside);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [playing]);
 
-  // Show skeleton loaders while data is being fetched
-  if (localLoading) {
+  if (isLoading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 md:gap-12">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
         {[...Array(6)].map((_, i) => (
           <VideoSkeleton key={`skeleton-${i}`} />
         ))}
@@ -71,22 +68,22 @@ export default function VideosGrid({
     );
   }
 
-  // Show a message if no videos are found
   if (videos.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-gray-400 text-xl">No videos found.</p>
+        <p className="text-zinc-600 text-lg">No videos found.</p>
       </div>
     );
   }
 
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 md:gap-12">
-        {videos.map((video) => (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
+        {videos.map((video, index) => (
           <VideoCard
             key={video.id}
             video={video}
+            priority={index < 2}
             isPlaying={playing === video.id}
             onPlay={() => setPlaying(playing === video.id ? null : video.id)}
           />
@@ -97,7 +94,7 @@ export default function VideosGrid({
         currentPage={currentPage}
         nextPageToken={nextPageToken}
         prevPageToken={prevPageToken}
-        totalPages={totalPages} // Pass totalPages down to the controls
+        totalPages={totalPages}
       />
     </>
   );

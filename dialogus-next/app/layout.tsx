@@ -86,7 +86,11 @@ export default function RootLayout({
     const gaId = process.env.NEXT_PUBLIC_GA_ID;
 
     return (
-        <html lang="en" className={`scroll-smooth ${inter.variable} ${spaceGrotesk.variable}`}>
+        <html
+            lang="en"
+            data-scroll-behavior="smooth"
+            className={`scroll-smooth ${inter.variable} ${spaceGrotesk.variable}`}
+        >
             <head>
                 <Adsense />
                 <link rel="preconnect" href="https://www.googleapis.com" />
@@ -106,9 +110,17 @@ export default function RootLayout({
                     }}
                 />
             </head>
-            <body className="antialiased font-smooth">
+            <body className="antialiased">
+                <a
+                    href="#main-content"
+                    className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-lg focus:bg-white focus:text-zinc-900 focus:font-semibold focus:shadow-lg focus:ring-2 focus:ring-fuchsia-700"
+                >
+                    Skip to main content
+                </a>
                 <Header />
-                {children}
+                <div id="main-content" tabIndex={-1} className="outline-none">
+                    {children}
+                </div>
                 <Footer />
                 {gaId && <GoogleAnalytics gaId={gaId} />}
             </body>

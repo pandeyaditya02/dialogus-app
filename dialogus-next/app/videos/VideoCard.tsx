@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { Play } from "lucide-react";
 
 interface Video {
   id: string;
@@ -13,42 +14,40 @@ interface VideoCardProps {
   video: Video;
   isPlaying: boolean;
   onPlay: () => void;
+  priority?: boolean;
 }
 
-export default function VideoCard({ video, isPlaying, onPlay }: VideoCardProps) {
+export default function VideoCard({
+  video,
+  isPlaying,
+  onPlay,
+  priority = false,
+}: VideoCardProps) {
   return (
-    <div className="group relative rounded-2xl overflow-hidden bg-white border border-gray-200 transition-all duration-300 hover:border-gray-300 hover:shadow-lg">
-      <div className="relative w-full aspect-video mb-6 rounded-xl overflow-hidden bg-gray-100">
-        <div
-          className="w-full h-full flex items-center justify-center bg-gray-100 cursor-pointer"
+    <article className="video-card-item card-base group relative rounded-2xl overflow-hidden flex flex-col">
+      <div className="relative w-full aspect-video overflow-hidden bg-zinc-100">
+        <button
+          type="button"
           onClick={onPlay}
+          aria-label={`Play video: ${video.title}`}
+          className="relative w-full h-full flex items-center justify-center bg-zinc-100 cursor-pointer text-left"
         >
           <Image
             src={video.thumbnail}
             alt={video.title}
             width={640}
             height={360}
-            className="w-full h-full object-cover"
-            loading="lazy"
-            unoptimized // YouTube images are already optimized
+            priority={priority}
+            loading={priority ? undefined : "lazy"}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            unoptimized
           />
-          <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-            <div className="w-16 h-16 rounded-full bg-red-600 flex items-center justify-center transform hover:scale-110 transition-transform shadow-lg">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-8 w-8 text-white ml-1"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
-                  clipRule="evenodd"
-                />
-              </svg>
+          <div className="absolute inset-0 bg-black/15 group-hover:bg-black/30 flex items-center justify-center transition-colors">
+            <div className="w-14 h-14 rounded-full bg-red-600 text-white flex items-center justify-center transform group-hover:scale-110 transition-transform shadow-lg">
+              <Play size={22} fill="currentColor" className="ml-0.5" aria-hidden="true" />
             </div>
           </div>
-        </div>
+        </button>
 
         {/* Only load the iframe when user clicks the play button */}
         {isPlaying && (
@@ -56,27 +55,28 @@ export default function VideoCard({ video, isPlaying, onPlay }: VideoCardProps) 
             src={`https://www.youtube.com/embed/${video.id}?rel=0&modestbranding=1&autoplay=1`}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
-            className="w-full h-full absolute top-0 left-0"
+            className="w-full h-full absolute top-0 left-0 z-10"
             title={video.title}
-            frameBorder="0"
           />
         )}
       </div>
-      <div className="px-5 pb-7">
-        <h3 className="text-gray-900 font-bold text-xl mb-3 line-clamp-2 hover:underline cursor-pointer transition-colors">
+
+      <div className="p-5 sm:p-6 flex flex-col flex-grow">
+        <h2 className="text-zinc-900 font-bold text-lg sm:text-xl mb-2.5 line-clamp-2 group-hover:text-fuchsia-700 transition-colors">
           <Link
             href={`https://www.youtube.com/watch?v=${video.id}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="block"
+            className="block hover:underline underline-offset-4"
           >
             {video.title}
           </Link>
-        </h3>
-        <p className="text-gray-600 text-base line-clamp-3">
-          {video.description.substring(0, 150)}{video.description.length > 150 ? "..." : ""}
+        </h2>
+        <p className="text-zinc-600 text-sm sm:text-base line-clamp-3 leading-relaxed">
+          {video.description.substring(0, 150)}
+          {video.description.length > 150 ? "..." : ""}
         </p>
       </div>
-    </div>
+    </article>
   );
 }

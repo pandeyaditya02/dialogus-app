@@ -20,35 +20,34 @@ export default function ShortsGrid({
   totalPages,
   isLoading = false,
 }: ShortsGridProps) {
-  const [localLoading, setLocalLoading] = useState(true);
   const [playing, setPlaying] = useState<string | null>(null);
-  
-  // Handle the initial loading state
+
+  // Close video player on outside click or Escape key
   useEffect(() => {
-    if (isLoading !== undefined) {
-      setLocalLoading(isLoading);
-    } else {
-      const timer = setTimeout(() => {
-        setLocalLoading(false);
-      }, 300);
-      return () => clearTimeout(timer);
-    }
-  }, [isLoading]);
-  
-  // Close video player when clicking outside
-  useEffect(() => {
+    if (!playing) return;
+
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
-      if (!target.closest('.shorts-card-container') && playing) {
+      if (!target.closest(".shorts-card-container")) {
         setPlaying(null);
       }
     };
-    
-    document.addEventListener('click', handleClickOutside);
-    return () => document.removeEventListener('click', handleClickOutside);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setPlaying(null);
+      }
+    };
+
+    document.addEventListener("click", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("click", handleClickOutside);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [playing]);
 
-  if (localLoading) {
+  if (isLoading) {
     return (
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6 md:gap-8">
         {[...Array(12)].map((_, i) => (
@@ -61,7 +60,7 @@ export default function ShortsGrid({
   if (shorts.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-gray-400 text-xl">No shorts found</p>
+        <p className="text-zinc-600 text-lg">No shorts found.</p>
       </div>
     );
   }
@@ -69,10 +68,11 @@ export default function ShortsGrid({
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
-        {shorts.map((short) => (
+        {shorts.map((short, index) => (
           <ShortsCard
             key={short.id}
             short={short}
+            priority={index < 4}
             isPlaying={playing === short.id}
             onPlay={() => setPlaying(playing === short.id ? null : short.id)}
           />
@@ -86,4 +86,3 @@ export default function ShortsGrid({
     </>
   );
 }
-

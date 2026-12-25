@@ -6,45 +6,50 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 
+const navLinks = [
+  { href: "/", label: "Home" },
+  { href: "/videos", label: "Videos" },
+  { href: "/shows", label: "Shows" },
+  { href: "/hosts", label: "Hosts" },
+  { href: "/shorts", label: "Shorts" },
+  { href: "/insights", label: "Insights" },
+];
+
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
 
-  // Hide the public header on admin pages to avoid overlapping with the AdminHeader
-  if (pathname.startsWith("/admin")) return null;
-
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
+      setIsScrolled(window.scrollY > 20);
     };
 
-    window.addEventListener("scroll", handleScroll);
-
-    // Cleanup function to remove the event listener
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
-
-  const closeMenu = () => {
+  useEffect(() => {
     setIsMenuOpen(false);
-  };
+  }, [pathname]);
 
-  const navLinks = [
-    { href: "/", label: "Home" },
-    { href: "/videos", label: "Videos" },
-    { href: "/shows", label: "Shows" },
-    { href: "/hosts", label: "Hosts" },
-    { href: "/shorts", label: "Shorts" },
-    { href: "/insights", label: "Insights" },
-  ];
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setIsMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isMenuOpen]);
+
+  // Hide the public header on admin pages after all hooks have run
+  if (pathname.startsWith("/admin")) return null;
+
+  const toggleMenu = () => setIsMenuOpen((prev) => !prev);
+  const closeMenu = () => setIsMenuOpen(false);
 
   const isActive = (href) => {
     if (href === "/") {
@@ -56,105 +61,115 @@ const Header = () => {
   return (
     <header
       id="header"
-      className={`dark-glass-nav fixed top-0 left-0 right-0 z-50 ${isScrolled ? "scrolled" : ""
-        }`}
+      className={`dark-glass-nav fixed top-0 left-0 right-0 z-50 ${
+        isScrolled ? "scrolled" : ""
+      }`}
     >
-      <div className="container mx-auto px-6 py-4 flex justify-between items-center">
+      <div className="container mx-auto px-6 py-3.5 flex justify-between items-center">
         {/* Logo and Tagline */}
         <div className="flex-shrink-0">
           <Link
             href="/"
             onClick={closeMenu}
-            className="flex items-center gap-2 sm:gap-4"
+            className="flex items-center gap-2 sm:gap-4 rounded-lg"
           >
             <Image
-              // src="/NEW LOGO.png"
               src="/logo3.jpg"
-              alt="Dialogus Logo"
+              alt="Dialogus Home"
               width={200}
               height={67}
-              className="h-8 md:h-10 w-auto"
+              className="h-8 md:h-10 w-auto rounded-sm"
             />
-            <span className="hidden lg:block font-semibold tracking-wider text-sm text-black border-l border-black/30 pl-4">
+            <span className="hidden lg:block font-semibold tracking-wider text-xs text-zinc-900 border-l border-zinc-900/25 pl-4">
               DEBATE DISCUSS DECIDE
             </span>
           </Link>
         </div>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex flex-grow justify-center items-center space-x-4 lg:space-x-8">
+        <nav
+          aria-label="Primary navigation"
+          className="hidden md:flex flex-grow justify-center items-center space-x-5 lg:space-x-8"
+        >
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className={`nav-link whitespace-nowrap ${isActive(link.href) ? "active" : ""
-                }`}
+              aria-current={isActive(link.href) ? "page" : undefined}
+              className={`nav-link whitespace-nowrap py-1 ${
+                isActive(link.href) ? "active" : ""
+              }`}
             >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        {/* CTA Buttons */}
+        {/* CTA Button */}
         <div className="hidden md:flex items-center flex-shrink-0 gap-2 lg:gap-4">
-          {/* <a
-            href="https://www.youtube.com/@Dialogusdigital"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="subscribe-cta font-medium py-2 px-4 rounded-full text-sm whitespace-nowrap"
-          >
-            Subscribe
-          </a> */}
           <a
             href="https://www.youtube.com/@Dialogusdigital"
             target="_blank"
             rel="noopener noreferrer"
-            className="primary-cta font-medium py-2 px-5 rounded-full text-sm whitespace-nowrap"
+            className="primary-cta font-semibold py-2 px-5 rounded-full text-sm whitespace-nowrap cursor-pointer"
           >
             Subscribe
           </a>
         </div>
 
         {/* Mobile Menu Button */}
-        <button onClick={toggleMenu} className="md:hidden text-black z-10">
-          {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        <button
+          type="button"
+          onClick={toggleMenu}
+          aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-menu"
+          className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-zinc-900 hover:bg-black/10 transition-colors cursor-pointer z-10"
+        >
+          {isMenuOpen ? (
+            <X size={24} aria-hidden="true" />
+          ) : (
+            <Menu size={24} aria-hidden="true" />
+          )}
         </button>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile Menu Drawer */}
       <div
         id="mobile-menu"
-        className={`absolute top-0 left-0 right-0 pt-20 bg-[#FDFBF7]/95 backdrop-blur-md md:hidden transform transition-transform duration-300 ease-in-out ${isMenuOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
-        style={{ minHeight: "100vh" }}
+        aria-hidden={!isMenuOpen}
+        className={`fixed inset-x-0 top-0 pt-20 bg-[#FDFBF7]/98 backdrop-blur-md md:hidden transform transition-all duration-300 ease-in-out min-h-dvh shadow-xl ${
+          isMenuOpen
+            ? "translate-x-0 opacity-100 visible"
+            : "-translate-x-full opacity-0 invisible pointer-events-none"
+        }`}
       >
-        {navLinks.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            onClick={closeMenu}
-            className={`block text-gray-700 text-center text-lg py-4 px-4 hover:bg-gray-100 transition-colors duration-300 nav-link ${isActive(link.href) ? "active" : ""
+        <nav aria-label="Mobile navigation" className="flex flex-col">
+          {navLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={closeMenu}
+              tabIndex={isMenuOpen ? undefined : -1}
+              aria-current={isActive(link.href) ? "page" : undefined}
+              className={`block text-zinc-800 text-center text-lg py-4 px-6 hover:bg-zinc-100 transition-colors duration-200 font-semibold ${
+                isActive(link.href) ? "text-fuchsia-700 bg-fuchsia-50/70" : ""
               }`}
-          >
-            {link.label}
-          </Link>
-        ))}
-        <div className="p-6 flex flex-col gap-4 border-t border-gray-200 mt-4">
-          {/* <a
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="p-6 flex flex-col gap-3 border-t border-zinc-200 mt-4">
+          <a
             href="https://www.youtube.com/@Dialogusdigital"
             target="_blank"
             rel="noopener noreferrer"
             onClick={closeMenu}
-            className="block text-center py-3 px-4 bg-gray-100 text-gray-900 rounded-full hover:bg-gray-200 transition-colors duration-300"
+            tabIndex={isMenuOpen ? undefined : -1}
+            className="primary-cta block text-center py-3 px-4 rounded-full font-semibold"
           >
-            Subscribe
-          </a> */}
-          <a
-            href="#contact"
-            onClick={closeMenu}
-            className="block text-center py-3 px-4 bg-fuchsia-600 text-white rounded-full hover:bg-fuchsia-500 transition-colors duration-300"
-          >
-            Subscribe
+            Subscribe on YouTube
           </a>
         </div>
       </div>
