@@ -33,6 +33,10 @@ const calculateReadTime = (body: PortableTextBlock[] = []): string => {
   return `5 min read`;
 };
 
+// Refresh edited posts at most once an hour; publishing from the admin panel
+// refreshes the post immediately.
+export const revalidate = 3600;
+
 // --- Generate static params for all blog posts ---
 export async function generateStaticParams() {
   const query = groq`*[_type == "insightPost"]{"slug": slug.current}`;

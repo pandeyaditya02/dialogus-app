@@ -1,6 +1,8 @@
 // app/videos/PaginationControls.tsx
 import Link from "next/link";
 
+const pageHref = (n: number) => (n <= 1 ? "/videos" : `/videos/page/${n}`);
+
 export default function PaginationControls({
   currentPage,
   nextPageToken,
@@ -45,7 +47,7 @@ export default function PaginationControls({
       <div className="w-full sm:w-auto">
         {currentPage > 1 ? (
           <Link
-            href={`/videos?page=${currentPage - 1}`}
+            href={pageHref(currentPage - 1)}
             className="flex items-center justify-center px-6 py-4 bg-white text-gray-900 border border-gray-200 rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-colors w-full sm:w-auto font-medium text-lg shadow-sm"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
@@ -67,14 +69,14 @@ export default function PaginationControls({
       <div className="hidden md:flex items-center gap-2">
         {totalPages > 5 && currentPage > 3 && (
           <>
-            <Link href="/videos?page=1" className="px-4 py-2 text-gray-500 hover:text-gray-900 transition-colors">1</Link>
+            <Link href={pageHref(1)} className="px-4 py-2 text-gray-500 hover:text-gray-900 transition-colors">1</Link>
             <span className="text-gray-400">...</span>
           </>
         )}
         {pageNumbers.map(number => (
           <Link
             key={number}
-            href={`/videos?page=${number}`}
+            href={pageHref(number)}
             className={`px-4 py-2 rounded-lg font-bold transition-colors ${currentPage === number
                 ? 'bg-fuchsia-600 text-white shadow-md'
                 : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
@@ -86,7 +88,7 @@ export default function PaginationControls({
         {totalPages > 5 && currentPage < totalPages - 2 && (
           <>
             <span className="text-gray-400">...</span>
-            <Link href={`/videos?page=${totalPages}`} className="px-4 py-2 text-gray-500 hover:text-gray-900 transition-colors">{totalPages}</Link>
+            <Link href={pageHref(totalPages)} className="px-4 py-2 text-gray-500 hover:text-gray-900 transition-colors">{totalPages}</Link>
           </>
         )}
       </div>
@@ -100,7 +102,7 @@ export default function PaginationControls({
       <div className="w-full sm:w-auto">
         {currentPage < totalPages ? (
           <Link
-            href={`/videos?page=${currentPage + 1}`}
+            href={pageHref(currentPage + 1)}
             className="flex items-center justify-center px-6 py-4 bg-white text-gray-900 border border-gray-200 rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-colors w-full sm:w-auto font-medium text-lg shadow-sm"
           >
             Next

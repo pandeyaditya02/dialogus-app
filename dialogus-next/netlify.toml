@@ -1,9 +1,14 @@
+# Netlify config for the Next.js app.
+# In the Netlify UI set "Base directory" to: dialogus-next
 [build]
-  command = "npm run build"
-  # no publish directory needed — the Netlify Next.js plugin takes care of serving .next
+  # Plain webpack build (no --turbopack): the most widely tested path on Netlify's Next.js runtime.
+  command = "npx next build --no-lint"
+  publish = ".next"
 
 [build.environment]
-  NODE_VERSION = "18.18.0"
+  # Node 20 reached end-of-life in April 2026; 22 is a supported LTS.
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"

@@ -69,7 +69,10 @@ interface YouTubePlaylistDetails {
 // === SHARED UTILITIES ===
 const YOUTUBE_API_BASE_URL = 'https://www.googleapis.com/youtube/v3';
 const DEFAULT_PLAYLIST_ID = 'PLiWELLjBSGHJegQWqDl9EImihEW0Rakzc';
-const DEFAULT_CACHE_DURATION = 43200; // 12 hour in seconds
+// 1 hour. Matches the `revalidate = 3600` on /, /videos and /shorts so new
+// uploads show up within ~1-2 hours. Each refresh costs only a few YouTube API
+// calls (1 quota unit each), far below the 10,000/day quota.
+const DEFAULT_CACHE_DURATION = 3600;
 const VIDEOS_PER_PAGE = 12;
 
 /**

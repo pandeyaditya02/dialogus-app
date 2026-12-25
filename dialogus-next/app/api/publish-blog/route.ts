@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import {
   createDocument,
   createDraftDocument,
@@ -185,6 +186,13 @@ export async function POST(request: NextRequest) {
     } else {
       // Final publication -> create / replace published document
       result = await createDocument(doc, false, documentId);
+
+      // Pages are statically cached, so refresh the ones that list posts.
+      revalidatePath("/");
+      revalidatePath("/insights");
+      revalidatePath("/insights/page/[page]", "page");
+      revalidatePath(`/insights/${slug}`);
+      revalidatePath("/sitemap.xml");
     }
 
     const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;

@@ -3,7 +3,9 @@ import Hero from "./components/Hero";
 import VideosWrapper from "./components/VideosWrapper";
 import InsightsSection from "./components/InsightsSection";
 
-export const revalidate = 60; // Revalidate every 60 seconds
+// Regenerate at most once an hour. Publishing a post from the admin panel
+// refreshes this page immediately (see app/api/publish-blog).
+export const revalidate = 3600;
 
 export default function Home() {
   return (
